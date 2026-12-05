@@ -1,0 +1,31 @@
+cProfile de responder_baseline sobre 30 chamados variados
+
+=== ordenado por tottime ===
+ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       30    0.203    0.007    0.420    0.014 C:\Users\bezudo\Desktop\PUC\OtimizacaoDePerformance\OtiTrabalho01\tartaruga.py:173(preprocess_lento)
+      120    0.132    0.001    0.132    0.001 {built-in method torch._C._nn.linear}
+   142668    0.086    0.000    0.086    0.000 {method 'hexdigest' of '_hashlib.HASH' objects}
+   142668    0.067    0.000    0.067    0.000 {built-in method _hashlib.openssl_md5}
+   142668    0.028    0.000    0.028    0.000 {method 'encode' of 'str' objects}
+       30    0.017    0.001    0.030    0.001 {built-in method builtins.sum}
+   122910    0.013    0.000    0.013    0.000 C:\Users\bezudo\Desktop\PUC\OtimizacaoDePerformance\OtiTrabalho01\tartaruga.py:193(<genexpr>)
+       30    0.008    0.000    0.008    0.000 {built-in method torch.tensor}
+       60    0.003    0.000    0.003    0.000 {method 'sub' of 're.Pattern' objects}
+       90    0.002    0.000    0.002    0.000 {built-in method torch.relu}
+     7598    0.001    0.000    0.001    0.000 {method 'append' of 'list' objects}
+   270/30    0.001    0.000    0.137    0.005 C:\Users\bezudo\AppData\Local\Programs\Python\Python313\Lib\site-packages\torch\nn\modules\module.py:1791(_call_impl)
+
+
+
+=== ordenado por cumtime ===
+ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       30    0.001    0.000    0.570    0.019 C:\Users\bezudo\Desktop\PUC\OtimizacaoDePerformance\OtiTrabalho01\tartaruga.py:812(responder_baseline)
+       30    0.203    0.007    0.420    0.014 C:\Users\bezudo\Desktop\PUC\OtimizacaoDePerformance\OtiTrabalho01\tartaruga.py:173(preprocess_lento)
+   270/30    0.001    0.000    0.137    0.005 C:\Users\bezudo\AppData\Local\Programs\Python\Python313\Lib\site-packages\torch\nn\modules\module.py:1783(_wrapped_call_impl)
+   270/30    0.001    0.000    0.137    0.005 C:\Users\bezudo\AppData\Local\Programs\Python\Python313\Lib\site-packages\torch\nn\modules\module.py:1791(_call_impl)
+       30    0.000    0.000    0.137    0.005 C:\Users\bezudo\Desktop\PUC\OtimizacaoDePerformance\OtiTrabalho01\tartaruga.py:417(forward)
+       30    0.001    0.000    0.137    0.005 C:\Users\bezudo\AppData\Local\Programs\Python\Python313\Lib\site-packages\torch\nn\modules\container.py:254(forward)
+      120    0.000    0.000    0.132    0.001 C:\Users\bezudo\AppData\Local\Programs\Python\Python313\Lib\site-packages\torch\nn\modules\linear.py:130(forward)
+      120    0.132    0.001    0.132    0.001 {built-in method torch._C._nn.linear}
+
+

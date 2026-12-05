@@ -1,0 +1,210 @@
+{
+  "ficha_ambiente": {
+    "onde": "máquina própria (confirme)",
+    "cpu": "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz",
+    "nucleos_logicos": "12",
+    "ram": "15.9 GB",
+    "l3": "",
+    "simd": "SSE42 AVX F16C FMA3 AVX2",
+    "sistema": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.6",
+    "nucleos_fisicos": "6",
+    "freq_mhz": "2901 (máx. 2901)",
+    "cpu_ocupada_pct": "23.8",
+    "torch": "2.15.0",
+    "numpy": "2.5.5",
+    "numba": "0.68.1",
+    "onnx": "1.23.2",
+    "onnxruntime": "1.29.0",
+    "psutil": "7.1.0",
+    "threads_torch": "4",
+    "threads_interop_torch": "6",
+    "threads_torch_fixado": "4",
+    "n_amostras": "100",
+    "rodadas_intercaladas": "3"
+  },
+  "contrato": {
+    "p95_ms": 4.0,
+    "throughput_req_s": 400,
+    "artefato_mb": 30.0,
+    "queda_max_f1_pp": 1.0,
+    "custo_mensal_usd": 150.0
+  },
+  "baseline": {
+    "entrada_fixa": {
+      "nome": "baseline / entrada fixa",
+      "p50": 13.434199998300755,
+      "p95": 15.413960002115346,
+      "p99": 17.387961003842072,
+      "cv": 8.583366783395698,
+      "n": 100
+    },
+    "entradas_variadas": {
+      "nome": "baseline / entradas variadas",
+      "p50": 12.31184999778634,
+      "p95": 15.674665002006803,
+      "p99": 18.149464995513068,
+      "cv": 24.86808323163475,
+      "n": 100
+    },
+    "intercalado": {
+      "baseline (producao hoje)": {
+        "nome": "baseline (producao hoje)",
+        "p50": 13.024500000028638,
+        "p95": 15.706600001067272,
+        "p99": 17.47105999893392,
+        "cv": 9.342804460845443,
+        "n": 36
+      },
+      "otimizado (so referencia)": {
+        "nome": "otimizado (so referencia)",
+        "p50": 6.231499999557855,
+        "p95": 8.195649998015142,
+        "p99": 11.167525000200834,
+        "cv": 18.63040294417197,
+        "n": 36
+      }
+    },
+    "aquecimento": 10,
+    "n": 100,
+    "throughput_req_s": 81.22256201787702,
+    "artefato_mb": 94.446733,
+    "macro_f1": 0.9151995346491409,
+    "replicas_pico": 5,
+    "custo_mensal_usd": 350.4,
+    "cumpre_contrato": false,
+    "chars_min": 911,
+    "chars_max": 2566,
+    "chars_mediana": 1784
+  },
+  "profiling": {
+    "p50_total_ms": 13.490500001353212,
+    "componentes": {
+      "1. pre-processamento": {
+        "p50_ms": 8.273399998870445,
+        "fracao": 0.6132760088981545,
+        "teto": 2.58582354084323
+      },
+      "2. criacao do tensor": {
+        "p50_ms": 0.20080000103916973,
+        "fracao": 0.014884548461437885,
+        "teto": 1.015109445738762
+      },
+      "3. modelo (modo treino)": {
+        "p50_ms": 4.5229000024846755,
+        "fracao": 0.3352655573945362,
+        "teto": 1.5043601412925802
+      }
+    },
+    "soma_partes_ms": 12.99710000239429,
+    "residuo_ms": 0.49339999895892106,
+    "fracao_hash_cprofile": 0.3174639067480997,
+    "fracao_tottime_preprocess_lento": 0.35627276370134225,
+    "custo_cprofile_x": 2.018454225347946,
+    "p50_sem_profiler_ms": 8.266399996500695,
+    "p50_sob_cprofile_ms": 16.685350001353072
+  },
+  "segundo_metodo": {
+    "remocao": {
+      "fracao_preprocess": 0.6132760088981545,
+      "ganho_previsto": 2.58582354084323,
+      "ganho_medido": 3.063042896758993,
+      "discrepancia": 0.18455217395079596,
+      "medidas": {
+        "servico completo": {
+          "nome": "servico completo",
+          "p50": 13.752450002357364,
+          "p95": 16.483524997966015,
+          "p99": 19.28845500005991,
+          "cv": 11.54282787840349,
+          "n": 36
+        },
+        "servico SEM pre-processamento": {
+          "nome": "servico SEM pre-processamento",
+          "p50": 4.489800001465483,
+          "p95": 5.872025005373871,
+          "p99": 9.058864999678912,
+          "cv": 23.52231001979135,
+          "n": 36
+        }
+      }
+    },
+    "uma_mudanca_por_vez": {
+      "medidas": {
+        "lento (producao hoje)": {
+          "nome": "lento (producao hoje)",
+          "p50": 8.14024999999674,
+          "p95": 10.029775003204122,
+          "p99": 11.022435000631956,
+          "cv": 9.257096159217465,
+          "n": 36
+        },
+        "so memoizacao do hash": {
+          "nome": "so memoizacao do hash",
+          "p50": 2.67465000069933,
+          "p95": 6.249249998290907,
+          "p99": 7.1721299951605015,
+          "cv": 43.10625914432591,
+          "n": 36
+        },
+        "so bincount na acumulacao": {
+          "nome": "so bincount na acumulacao",
+          "p50": 7.763350000459468,
+          "p95": 16.721275002055336,
+          "p99": 18.00362499816401,
+          "cv": 31.641335722954466,
+          "n": 36
+        },
+        "ingenuo (4 correcoes, sem tocar no hash)": {
+          "nome": "ingenuo (4 correcoes, sem tocar no hash)",
+          "p50": 8.403050000197254,
+          "p95": 20.03829999921436,
+          "p99": 22.380134997365527,
+          "cv": 36.585730207753045,
+          "n": 36
+        },
+        "rapido (as duas mudancas)": {
+          "nome": "rapido (as duas mudancas)",
+          "p50": 1.6092999976535793,
+          "p95": 3.370024996911525,
+          "p99": 3.643034999549854,
+          "cv": 34.926031702475576,
+          "n": 36
+        }
+      },
+      "ganhos": {
+        "so memoizacao do hash": 3.0434823239931736,
+        "so bincount na acumulacao": 1.0485486290731405,
+        "ingenuo (4 correcoes, sem tocar no hash)": 0.9687256412618818,
+        "rapido (as duas mudancas)": 5.058255149360303
+      }
+    },
+    "equivalencia": {
+      "so_memoizacao": {
+        "identica": true,
+        "dif_max": 0.0
+      },
+      "so_bincount": {
+        "identica": true,
+        "dif_max": 0.0
+      },
+      "preprocess_ingenuo": {
+        "identica": true,
+        "dif_max": 0.0
+      },
+      "preprocess_rapido": {
+        "identica": true,
+        "dif_max": 0.0
+      }
+    }
+  },
+  "hipotese_ia": {
+    "sugestao": "media = timeit.timeit(fn, number=100) / 100",
+    "media_timeit_ms": 16.396875999998883,
+    "p50_ms": 16.18380000218167,
+    "p95_ms": 20.21194999579165,
+    "media_amostras_ms": 16.80896699988807,
+    "cv_pct": 19.605552636561438,
+    "veredito": "refutada: mede media, o contrato pede p95"
+  }
+}
