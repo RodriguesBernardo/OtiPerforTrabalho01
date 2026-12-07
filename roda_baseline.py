@@ -1,19 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Coleta do M1 -- Relatorio 01 (Diagnostico) do servico Tartaruga.
+"""Coleta do Relatorio 01 (diagnostico): secoes 1 a 6, dados brutos em artefatos/.
 
-Roda, em uma passada, tudo que as secoes 1 a 6 do template pedem e salva os
-dados brutos em `artefatos/`. Nada aqui otimiza o servico: o M1 so diagnostica.
-
-    python roda_baseline.py                 # n = 100 (o que o enunciado exige)
-    python roda_baseline.py --n 30          # rodada rapida, para depurar
-    python roda_baseline.py --sem-cache     # treina de novo em vez de usar modelo.pt
-
-Saidas em artefatos/:
-    ficha_ambiente.txt      secao 2 do template
-    amostras.csv            TODAS as latencias medidas (anexo obrigatorio)
-    perfil_cprofile.txt     tabela do profiler, por tottime e por cumtime
-    resultados.json         todos os numeros, para nao recolar a mao
-    chamado_exemplo.txt     o chamado usado nas medicoes de entrada fixa
+    python roda_baseline.py              # n = 100
+    python roda_baseline.py --n 30       # rodada rapida
+    python roda_baseline.py --sem-cache  # treina de novo
 """
 from __future__ import annotations
 
@@ -30,8 +20,7 @@ import sys
 import time
 import timeit
 
-# O avaliar_contrato e varias mensagens imprimem acentos e "<=": no Windows o
-# stdout nasce em cp1252 e isso derrubaria o script no meio da coleta.
+# stdout em UTF-8 (no Windows o padrao cp1252 quebra com acentos).
 for _fluxo in (sys.stdout, sys.stderr):
     try:
         _fluxo.reconfigure(encoding="utf-8")
@@ -61,13 +50,7 @@ def subtitulo(texto):
     print("\n--- " + texto + " " + "-" * max(0, 72 - len(texto)))
 
 
-# --------------------------------------------------------------------------
-# Medicao intercalada (Aula 1, secao 5)
-#
-# Medir A n vezes e depois B n vezes deixa a comparacao a merce de qualquer
-# coisa que mude no meio (turbo da CPU, outro processo, termica). Intercalar
-# espalha o efeito por igual entre as variantes.
-# --------------------------------------------------------------------------
+# Medicao intercalada: espalha a variacao do ambiente por igual entre variantes.
 def comparar(variantes, rodadas=3, n=12, aquecimento=3):
     acumulado = {nome: [] for nome, _ in variantes}
     for _ in range(rodadas):
@@ -76,12 +59,7 @@ def comparar(variantes, rodadas=3, n=12, aquecimento=3):
     return acumulado
 
 
-# --------------------------------------------------------------------------
-# Clones do preprocess_lento com UMA mudanca cada (Aula 2, secao 7.2)
-#
-# Sao o segundo metodo da secao 5 do relatorio: se trocar SO o hash recupera
-# quase todo o ganho, o profiler esta confirmado por substituicao.
-# --------------------------------------------------------------------------
+# Clones do preprocess_lento com uma mudanca cada (segundo metodo, secao 5).
 _CACHE_LOCAL: dict = {}
 
 
@@ -126,9 +104,7 @@ def so_bincount(texto):
     return (vet / nrm).astype(np.float32) if nrm > 0 else vet.astype(np.float32)
 
 
-# ==========================================================================
-# 2. Ficha de ambiente
-# ==========================================================================
+# ---- 2. Ficha de ambiente
 def secao_ficha(extras):
     titulo("SECAO 2 -- FICHA DE AMBIENTE")
     print("Complete a mao o que a sonda nao detecta (o que mais estava rodando")
@@ -141,9 +117,7 @@ def secao_ficha(extras):
     return ficha
 
 
-# ==========================================================================
-# 1. Contrato
-# ==========================================================================
+# ---- 1. Contrato
 def secao_contrato():
     titulo("SECAO 1 -- CONTRATO (alvos; a justificativa e de voces)")
     rotulos = (
@@ -162,9 +136,7 @@ def secao_contrato():
     RESULTADOS["contrato"] = dict(CONTRATO)
 
 
-# ==========================================================================
-# 2. Baseline
-# ==========================================================================
+# ---- 2. Baseline
 def secao_baseline(b, n, rodadas):
     titulo("SECAO 2 -- BASELINE")
 
@@ -226,13 +198,11 @@ def secao_baseline(b, n, rodadas):
     return amostras
 
 
-# ==========================================================================
-# 4. Profiling: cronometro, cProfile e teto de Amdahl
-# ==========================================================================
+# ---- 4. Profiling: cronometro, cProfile e teto de Amdahl
 def secao_profiling(b, alvo, rodadas):
     titulo("SECAO 4 -- PROFILING E TETO DE AMDAHL")
 
-    # ------------------------------------------------ 4.a cronometro
+    # 4.a cronometro
     subtitulo("4.a  Cronometro: partir o servico pela mao (sem ferramenta)")
     print("A pergunta mais barata de profiling: quanto do tempo e pre-processamento")
     print("e quanto e modelo? Cada componente e medido como o baseline o chama.\n")
@@ -279,7 +249,7 @@ def secao_profiling(b, alvo, rodadas):
     print("\n  O residuo e overhead de chamada, .train(), .item() e a propria")
     print("  medicao. Se ele for grande, alguma coisa nao foi medida: diga qual.")
 
-    # ------------------------------------------------ 4.b cProfile
+    # 4.b cProfile
     subtitulo("4.b  cProfile: qual FUNCAO, nao qual componente")
     print("tottime = tempo NA funcao, descontadas as que ela chama. Gargalo se")
     print("procura em tottime.\n")
@@ -322,7 +292,7 @@ def secao_profiling(b, alvo, rodadas):
     print("  Boa parte do que aparece ali e hash tambem -- o gargalo real e maior")
     print("  que a linha do md5 sozinha.")
 
-    # ------------------------------------------------ 4.c custo do profiler
+    # 4.c custo do profiler
     subtitulo("4.c  Quanto o proprio cProfile distorce")
 
     def sob_cprofile():
@@ -358,13 +328,11 @@ def secao_profiling(b, alvo, rodadas):
     return amdahl, amostras
 
 
-# ==========================================================================
-# 5. Verificacao do gargalo por um segundo metodo
-# ==========================================================================
+# ---- 5. Verificacao do gargalo por um segundo metodo
 def secao_segundo_metodo(b, alvo, amdahl, rodadas):
     titulo("SECAO 5 -- VERIFICACAO DO GARGALO POR UM SEGUNDO METODO")
 
-    # ------------------------------------------- 5.a remover o componente
+    # 5.a remover o componente
     subtitulo("5.a  Metodo 1: REMOVER o componente e comparar com o teto de Amdahl")
     print("Se o pre-processamento e a fracao p do tempo, zerar o custo dele deve")
     print("dar o ganho que Amdahl preve para s = infinito: 1/(1-p). Distancia")
@@ -373,7 +341,7 @@ def secao_segundo_metodo(b, alvo, amdahl, rodadas):
     x_pronto = torch.tensor([vet], dtype=torch.float32)
 
     def servico_sem_preprocess():
-        """O mesmo servico, com o vetor de features ja pronto (custo zero)."""
+        """Servico com o vetor de features ja pronto."""
         b.modelo.train()
         return int(b.modelo(x_pronto).argmax(1).item())
 
@@ -391,7 +359,7 @@ def secao_segundo_metodo(b, alvo, amdahl, rodadas):
     print(f"  ganho MEDIDO removendo o componente:      {medido:.2f}x")
     print(f"  discrepancia:                             {erro:.1%}")
 
-    # ------------------------------------------- 5.b uma mudanca por vez
+    # 5.b uma mudanca por vez
     subtitulo("5.b  Metodo 2: SUBSTITUIR uma coisa por vez dentro do preprocess")
     print("Dois clones do preprocess_lento, cada um com UMA mudanca: um troca so")
     print("a expressao de hash (memoizacao), o outro troca so a acumulacao final")
@@ -420,7 +388,7 @@ def secao_segundo_metodo(b, alvo, amdahl, rodadas):
     print("  mas NAO toca no hash -- quase nao anda. Consertar tudo em volta do")
     print("  gargalo nao move o gargalo. Isso CONFIRMA o cProfile por outro caminho.")
 
-    # ------------------------------------------- 5.c equivalencia
+    # 5.c equivalencia
     subtitulo("5.c  Prova de equivalencia (as variantes medem a mesma coisa?)")
     referencia = np.asarray(preprocess_lento(alvo), dtype=np.float32)
     equiv = {}
@@ -449,9 +417,7 @@ def secao_segundo_metodo(b, alvo, amdahl, rodadas):
     return amostras
 
 
-# ==========================================================================
-# 6. Hipotese da IA
-# ==========================================================================
+# ---- 6. Hipotese da IA
 def secao_hipotese_ia(b, n):
     titulo("SECAO 6 -- HIPOTESE DA IA")
     print("Sugestao registrada na Aula 1 (secao 10.2). Um assistente, perguntado")
@@ -492,9 +458,7 @@ def secao_hipotese_ia(b, n):
     return {"hipotese_ia_baseline": am}
 
 
-# ==========================================================================
-# Tabelas prontas para colar no template
-# ==========================================================================
+# ---- Tabelas prontas para colar no template
 def imprimir_tabelas():
     titulo("TABELAS PARA COLAR NO TEMPLATE")
     bl = RESULTADOS["baseline"]
